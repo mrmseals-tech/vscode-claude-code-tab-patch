@@ -109,7 +109,7 @@ claude_check_markers() {
     # a clamp helper, gJ($.request.title). Step 4 keeps that wrapper on the
     # fallback arm, so the patched text reads _customTitle||gJ($.request.title)
     # and a marker demanding the bare form would report MISSING on a good patch.
-    _cm_grep "$extension" '_customTitle\|\|(?:[\w\$]+\()?[\w\$]+\.request\.title'  "extension: sticky custom title"
+    _cm_grep "$extension" '_customTitle\|\|(?:\(this\.distinctTabTitle\?\.\([\w\$]+\)\?\?[\w\$]+\)|(?:[\w\$]+\()?[\w\$]+\.request\.title)'  "extension: sticky custom title"
     _cm_grep "$extension" 'claude-vscode\.renameTab'                            "extension: renameTab command registered"
     # Anchored on "_st" — the literal, hardcoded local var name Step 6 uses in its
     # injected restore block (this._st, not a minified-per-version placeholder).

@@ -609,7 +609,7 @@ echo "Patching extension.js for rename tab..."
 perl -e '
   open F, "<", $ARGV[0] or die; local $/; $c = <F>; close F;
 
-  if ($c =~ /_customTitle\|\|(?:[\w\$]+\()?[\w\$]+\.request\.title/) {
+  if ($c =~ /_customTitle\|\|(?:\(this\.distinctTabTitle|(?:[\w\$]+\()?[\w\$]+\.request\.title)/) {
     print STDERR "  - sticky custom title: already patched\n";
     exit 0;
   }
@@ -623,7 +623,14 @@ perl -e '
     # substitution silently failed. Match either dialect and KEEP whatever
     # upstream wrapped it in on the fallback arm: the custom title still wins,
     # and an upstream-supplied title is still clamped exactly as upstream meant.
-    if ($c =~ s/this\.panelTab\.title=([\w\$]+\($req_re\.request\.title\)|$req_re\.request\.title)/this.panelTab.title=this._customTitle||$1/) {
+    # 2.1.334 hoists the clamp into a local and routes the assignment through a
+    # de-duplicator: this.panelTab.title=this.distinctTabTitle?.(n)??n. The request
+    # no longer appears on the right-hand side. Dialect C: wrap the whole RHS in
+    # parens — mixing || with ?? unparenthesised is a SyntaxError.
+    if ($c =~ s/this\.panelTab\.title=(this\.distinctTabTitle\?\.\([\w\$]+\)\?\?[\w\$]+)(?=[,;}])/this.panelTab.title=this._customTitle||($1)/) {
+      open F, ">", $ARGV[0] or die; print F $c; close F;
+      print STDERR "  - sticky custom title patched (distinctTabTitle dialect)\n";
+    } elsif ($c =~ s/this\.panelTab\.title=([\w\$]+\($req_re\.request\.title\)|$req_re\.request\.title)/this.panelTab.title=this._customTitle||$1/) {
       open F, ">", $ARGV[0] or die; print F $c; close F;
       print STDERR "  - sticky custom title patched (var: $req_var)\n";
     } else {
